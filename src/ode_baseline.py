@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 #better-> work directly in natural units where hbar = c = 1 and convert distance in km to GeV^-1:
 #1km = 5.06773e15 GeV^-1 ; 1eV = 1e-9 GeV
 GEV_PER_EV = 1e-9
-INV_KM_TO_GEV = 1.0 / 5.06773e18 #1/km in GeV
+INV_KM_TO_GEV = 1.0 / 5.067730716e18  # 1/km in GeV (full precision) 
 
 DELTA_M2_GEV2 = 7.5e-5*(GEV_PER_EV ** 2) #~7.5e-5 eV^2 in GeV^2
 SIN_2THETA = np.sqrt(0.85)
