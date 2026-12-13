@@ -52,3 +52,16 @@
 | Control Baseline (non-causal) | `1.39e-01` | `2.46e-01` | — | `20.7–23.8 s` | Failed (`> 1e-2`) |
 | Causal PINN (`eps = 1.0`) | `2.54e-02` | `2.83e-02` | `0.84–0.90` | `~24–26 s` | Improved (~5.5×), still `> 1e-2` |
 | Causal PINN (`eps = 10.0`) | `1.60e-01` | `2.83e-01` | `0.00–0.46` | `~24–35 s` | Failed (weights stalled) |
+
+---
+
+## 5. Envelope (Phase-Removed) PINN (`E = 2.0 MeV`, `500` Adam + `200` L-BFGS, `float64`, 3 seeds)
+*Crosses MSW resonance at ~3,018 km for $N_{\text{osc}} = 50, 100$.*
+
+| $N_{\text{osc}}$ | $R_{\max}$ (km) | PINN `max_err` (mean / worst) | Adiabatic `max_err` | `solve_ivp` (ms) | Train (s) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 10 | 717.1 | `3.31e-05` / `4.10e-05` | `1.38e-07` | `21.4–22.4` | `4.6–7.4` |
+| 50 | 3585.4 | `3.55e-05` / `4.36e-05` | `6.22e-07` | `84.2–119.7` | `6.9–10.1` |
+| 100 | 7170.9 | `4.96e-05` / `5.90e-05` | `1.16e-06` | `146.1–420.0` | `10.8–13.5` |
+
+**Takeaway:** Phase removal eliminates the $N_{\text{osc}} \ge 10$ failure cliff, reducing max error from `~1.0` to `< 6e-5` across 100 oscillations. However, because the standard solar profile is highly adiabatic, the zero-cost adiabatic approximation still outperforms the PINN by ~40–240×.
