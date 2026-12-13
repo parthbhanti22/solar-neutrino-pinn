@@ -1,6 +1,6 @@
 # Experiment Results Log
 
-**Hardware & Software:** Intel Core i3 (10th Gen), 8 GB RAM, WSL2 (Debian), CPU-only PyTorch, SciPy `solve_ivp` (`DOP853`).
+**Hardware & Software:** Intel Core i3 (10th Gen), 8 GB RAM, WSL2 (Debian), PyTorch 2.15.0+cpu, SciPy 1.18.1, NumPy 2.5.5, `solve_ivp` (`DOP853`).
 **Target Accuracy Threshold:** $\max_r |P_{ee}^{\text{PINN}}(r) - P_{ee}^{\text{ODE}}(r)| < 10^{-2}$ across 3 seeds (`0, 1, 2`).
 
 ---
@@ -12,6 +12,8 @@
 | Constant-matter analytic check | 5.0 MeV | max error / runtime | `5.39e-10` / `14.31 ms` | Pass |
 | Constant-matter analytic check | 10.0 MeV | max error / runtime | `5.41e-10` / `13.68 ms` | Pass |
 | Independent vacuum check ($\hbar c$) | 10.0 MeV | $L_{\text{vac}}$ / $\min P_{ee}$ / max error | `330.62 km` / `0.150001` / `1.77e-09` | Pass |
+| Envelope vs. flavor ODE cross-check | 2.0 MeV | max error (`0–7,200 km`) | `3.53e-09` | Pass |
+| `envelope_loss` vs. `rhs_envelope` check | 5.0 MeV | max difference | `0.0` | Pass |
 
 ---
 
@@ -64,7 +66,7 @@
 | 50 | 3585.4 | `3.55e-05` / `4.36e-05` | `6.22e-07` | `84.2–119.7` | `6.9–10.1` |
 | 100 | 7170.9 | `4.96e-05` / `5.90e-05` | `1.16e-06` | `146.1–420.0` | `10.8–13.5` |
 
-**Takeaway:** The phase-removed reformulation resolves the $N_{\text{osc}} \ge 10$ oscillation failure, dropping max error from `~1.0` to `< 6e-5` across 100 oscillations. However, in this near-adiabatic solar regime, freezing the amplitudes (adiabatic baseline, zero training cost) achieves `10⁻⁷–10⁻⁶`, outperforming the PINN by ~40–240×.
+**Takeaway:** The phase-removed reformulation extends the accurate range (< 1e-2) from ~5 to ~100 oscillations at 2.0 MeV (< 6e-5), though this is not a like-for-like comparison because the analytic phase and mixing angle are supplied.
 
 ---
 
@@ -92,3 +94,15 @@
 | 10.0 | `9.99e-01` / `9.99e-01` | `1.72e-01` | `109.15` | `18.3` |
 
 **Takeaway:** Failed the pre-stated criterion. The Envelope PINN remained 5.8×–44.8× worse than the adiabatic baseline across all widths and collapsed (`~1.0`) at `10 km` where the adiabatic approximation broke down (`1.72e-01`).
+
+---
+
+## 8. Zero-Initialization Diagnostic (`seed = 0`, starts at exact adiabatic baseline)
+*Final layer weights and biases initialized to zero so $\psi_{\text{init}} \equiv \psi_{\text{adiabatic}}$.*
+
+| Case | `init_err` (= Adiabatic) | `final_err` (Zero-Init) | Random-Init Mean | Train (s) |
+| :--- | :--- | :--- | :--- | :--- |
+| Exp A (`5 MeV`, `150,000 km`, `n_colloc=10,000`) | `4.59e-05` | `1.54e-02` | `1.54e-02` | `58.4` |
+| Exp B (`2 MeV`, `width = 1000 km`) | `2.87e-04` | `1.03e-02` | `9.91e-03` | `10.2` |
+
+**Takeaway:** Training pushes the network away from the adiabatic baseline to the same `~1e-2` error floor as random initialization, ruling out initialization noise and consistent with a loss/architecture mismatch (not yet isolated).
