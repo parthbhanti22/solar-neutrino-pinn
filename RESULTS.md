@@ -56,12 +56,12 @@
 ---
 
 ## 5. Envelope (Phase-Removed) PINN (`E = 2.0 MeV`, `500` Adam + `200` L-BFGS, `float64`, 3 seeds)
-*Crosses MSW resonance at ~3,018 km for $N_{\text{osc}} = 50, 100$.*
+*Passes through the resonance region at ~3,018 km for $N_{\text{osc}} = 50, 100$ (mixing angle starts at ~45.6° and crosses 45°, so this is a near-resonance check rather than a full MSW sweep). Note: this is not a like-for-like comparison with the plain PINN, because the envelope formulation is given the analytic phase $\Phi(r)$ and local mixing angle $\theta_m(r)$ from the known density profile.*
 
-| $N_{\text{osc}}$ | $R_{\max}$ (km) | PINN `max_err` (mean / worst) | Adiabatic `max_err` | `solve_ivp` (ms) | Train (s) |
+| $N_{\text{osc}}$ | $R_{\max}$ (km) | PINN `max_err` (mean / worst) | Adiabatic `max_err` | `solve_ivp` (ms, noisy 3-run mean) | Train (s) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 10 | 717.1 | `3.31e-05` / `4.10e-05` | `1.38e-07` | `21.4–22.4` | `4.6–7.4` |
 | 50 | 3585.4 | `3.55e-05` / `4.36e-05` | `6.22e-07` | `84.2–119.7` | `6.9–10.1` |
 | 100 | 7170.9 | `4.96e-05` / `5.90e-05` | `1.16e-06` | `146.1–420.0` | `10.8–13.5` |
 
-**Takeaway:** Phase removal eliminates the $N_{\text{osc}} \ge 10$ failure cliff, reducing max error from `~1.0` to `< 6e-5` across 100 oscillations. However, because the standard solar profile is highly adiabatic, the zero-cost adiabatic approximation still outperforms the PINN by ~40–240×.
+**Takeaway:** The phase-removed reformulation resolves the $N_{\text{osc}} \ge 10$ oscillation failure, dropping max error from `~1.0` to `< 6e-5` across 100 oscillations. However, in this near-adiabatic solar regime, freezing the amplitudes (adiabatic baseline, zero training cost) achieves `10⁻⁷–10⁻⁶`, outperforming the PINN by ~40–240×.
