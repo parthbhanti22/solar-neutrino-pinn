@@ -65,3 +65,30 @@
 | 100 | 7170.9 | `4.96e-05` / `5.90e-05` | `1.16e-06` | `146.1–420.0` | `10.8–13.5` |
 
 **Takeaway:** The phase-removed reformulation resolves the $N_{\text{osc}} \ge 10$ oscillation failure, dropping max error from `~1.0` to `< 6e-5` across 100 oscillations. However, in this near-adiabatic solar regime, freezing the amplitudes (adiabatic baseline, zero training cost) achieves `10⁻⁷–10⁻⁶`, outperforming the PINN by ~40–240×.
+
+---
+
+## 6. Experiment A: Full MSW Transition (`E = 5.0 MeV`, `0–150,000 km`, ~866 oscillations, 3 seeds)
+*Resonance at ~63,785 km; $\theta_m$ sweeps from 62.1° to 36.5°. Validation max `|P_flavor - P_envelope| = 1.94e-07`.*
+
+| `n_colloc` | PINN `max_err` (mean / worst) | Adiabatic `max_err` | `solve_ivp` median (ms) | Train (s) |
+| :--- | :--- | :--- | :--- | :--- |
+| 10,000 | `1.54e-02` / `1.55e-02` | `4.59e-05` | `1597.4` | `48.6–58.6` |
+| 20,000 | `1.54e-02` / `1.54e-02` | `4.59e-05` | `1537.4` | `92.2–100.4` |
+
+**Takeaway:** Doubling collocation density did not lower the `~1.54e-02` error floor, ruling out collocation sparsity. The Envelope PINN tracks the full 866-oscillation MSW transition visually, but misses `1e-2` and is outperformed ~335× by the adiabatic baseline.
+
+---
+
+## 7. Experiment B: Non-Adiabatic Toy Profile (`E = 2.0 MeV`, `tanh` step at `1500 km`, 3 seeds)
+*Pre-stated success criterion: PINN `max_err < 1e-2` where Adiabatic `max_err > 1e-1`.*
+
+| Step Width (km) | PINN `max_err` (mean / worst) | Adiabatic `max_err` | `solve_ivp` median (ms) | Train (s) |
+| :--- | :--- | :--- | :--- | :--- |
+| 1000.0 | `9.91e-03` / `9.92e-03` | `2.87e-04` | `98.85` | `13.3` |
+| 300.0 | `5.16e-02` / `5.19e-02` | `1.48e-03` | `98.51` | `9.9` |
+| 100.0 | `2.02e-01` / `2.02e-01` | `4.52e-03` | `102.73` | `15.8` |
+| 30.0 | `7.83e-01` / `9.36e-01` | `4.57e-02` | `110.79` | `18.9` |
+| 10.0 | `9.99e-01` / `9.99e-01` | `1.72e-01` | `109.15` | `18.3` |
+
+**Takeaway:** Failed the pre-stated criterion. The Envelope PINN remained 5.8×–44.8× worse than the adiabatic baseline across all widths and collapsed (`~1.0`) at `10 km` where the adiabatic approximation broke down (`1.72e-01`).
